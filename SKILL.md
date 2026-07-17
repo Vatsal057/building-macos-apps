@@ -58,6 +58,21 @@ Gitignore `build/`, `dist/`, `scripts/shots/`, and `<AppName>.xcodeproj/`.
 - Before distributing, delete `Contents/embedded.provisionprofile` from app
   and appex — development profiles are device-locked and break other Macs.
   Re-sign after stripping.
+- **Plain apps (no App Groups, no extensions, e.g. swiftc builds): ad-hoc
+  signing is correct and BETTER for distribution than an Apple Development
+  cert** — an Apple Development signature buys nothing with Gatekeeper (only
+  Developer ID + notarization does), and xcodebuild-provisioned dev builds
+  additionally embed the device-locked profile and won't launch elsewhere.
+  Auto-detect a
+  Developer ID cert and fall back to ad-hoc, so the script upgrades itself
+  when a paid cert appears.
+- Ad-hoc signing cannot use `--timestamp` or notarization; add
+  `--options runtime --timestamp` only on the real-cert path.
+- **Never silently fall back when codesign fails** (`codesign … 2>/dev/null
+  || codesign --sign - APP` without entitlements ships a bundle missing
+  entitlements while printing success — runtime features die mysteriously).
+  After signing: `codesign --verify --strict`, and grep
+  `codesign -d --entitlements - --xml` for each entitlement the app needs.
 
 ## Build
 
@@ -106,7 +121,13 @@ xcodebuild compiles fine. Trust the build, not the squiggle.
   README, or users think the app is broken.
 - Frictionless distribution requires the paid Developer Program: Developer ID
   cert + `--options runtime` (hardened runtime) + `xcrun notarytool submit
-  --wait` + `xcrun stapler staple`.
+  --wait` + `xcrun stapler staple` (then `stapler validate`). One-time
+  credential setup: `xcrun notarytool store-credentials <profile> --apple-id
+  <email> --team-id <TEAMID> --password <app-specific-pw>`; probe for it in
+  scripts with `xcrun notarytool history --keychain-profile <profile>` and
+  skip notarization with a clear message when absent.
+- Script gotcha: `grep` exits non-zero on no match — under `set -euo
+  pipefail`, cert-detection greps kill the build. Append `|| true`.
 
 ## CI (GitHub Actions)
 
@@ -135,4 +156,7 @@ xcodebuild compiles fine. Trust the build, not the squiggle.
 | Widget solid gray/white block | `.widgetAccentedRenderingMode(.fullColor)` |
 | Widget can't read shared files | Team-prefixed group id, identical in all 4 files |
 | App won't launch on other Macs | Strip `embedded.provisionprofile`, re-sign |
+| Entitlement-gated feature dead in shipped build only | Silent codesign fallback stripped entitlements — verify post-sign |
+| `The timestamp service is not available` | Ad-hoc identity — drop `--timestamp` or use a real cert |
+| Build script dies at a detection `grep` | `set -e` + no-match exit code — append `\|\| true` |
 | `could not create image from display` | Grant terminal Screen Recording permission |
