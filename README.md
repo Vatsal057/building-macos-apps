@@ -28,3 +28,7 @@ package work and on the error messages listed in the skill's description.
 ## Contents
 
 - [SKILL.md](SKILL.md) — the skill itself
+- [templates/driver.sh](templates/driver.sh) — copy-in build/run/screenshot/dmg
+  driver for any macOS app (fill in `APP_NAME`/`EXT_NAME`)
+- [templates/gen_project.rb](templates/gen_project.rb) — `.xcodeproj` generator
+  (project file stays disposable, config lives in git)

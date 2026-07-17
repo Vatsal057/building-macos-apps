@@ -8,6 +8,24 @@ description: Use when creating, building, signing, running, or packaging a macOS
 Battle-tested facts for building macOS apps without the Xcode GUI. Several
 contradict common knowledge — they were verified empirically.
 
+## Bootstrapping a new app
+
+Don't write build tooling from scratch. Prereq: `gem install xcodeproj`.
+Copy the templates next to this skill and fill in the `EDIT ME` blocks:
+
+- `templates/driver.sh` → `scripts/driver.sh` — build / run / shot / reload /
+  stop / dist subcommands (set `APP_NAME`, `EXT_NAME`)
+- `templates/gen_project.rb` → `scripts/gen_project.rb` — regenerates the
+  `.xcodeproj` from source dirs (set `APP_NAME`, `EXT_NAME`, `PREFIX`;
+  delete widget section if no extension)
+- `templates/app.entitlements` → `<AppName>/<AppName>.entitlements` AND
+  `<ExtName>/<ExtName>.entitlements` (set the App Group id or delete it)
+- `templates/widget-Info.plist` → `<ExtName>/Info.plist`
+
+Expected layout: `<AppName>/<AppName>App.swift` + `<AppName>.entitlements`;
+widget: `<ExtName>/<ExtName>.swift` + `Info.plist` + `.entitlements`.
+Gitignore `build/`, `dist/`, `scripts/shots/`, and `<AppName>.xcodeproj/`.
+
 ## Project setup
 
 - Generate `.xcodeproj` from config: XcodeGen (`project.yml`) or a Ruby

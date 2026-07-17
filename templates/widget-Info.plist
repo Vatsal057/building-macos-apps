@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Copy as <ExtName>/Info.plist. This file must be checked in and wired
+	     via INFOPLIST_FILE: generated Info.plists cannot express
+	     NSExtensionPointIdentifier. No NSExtensionPrincipalClass — the
+	     @main WidgetBundle is the entry point. -->
+	<key>NSExtension</key>
+	<dict>
+		<key>NSExtensionPointIdentifier</key>
+		<string>com.apple.widgetkit-extension</string>
+	</dict>
+</dict>
+</plist>

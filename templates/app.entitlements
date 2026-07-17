@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Copy as <AppName>/<AppName>.entitlements AND <ExtName>/<ExtName>.entitlements.
+	     Replace TEAMID.com.yourname.myapp with YOUR team-prefixed App Group id
+	     (never group.*) — must be identical in both entitlements files and in
+	     source. Team ID = OU field of your Apple Development cert.
+	     Delete the application-groups block if the app shares no data. -->
+	<key>com.apple.security.app-sandbox</key>
+	<true/>
+	<key>com.apple.security.files.user-selected.read-only</key>
+	<true/>
+	<key>com.apple.security.application-groups</key>
+	<array>
+		<string>TEAMID.com.yourname.myapp</string>
+	</array>
+</dict>
+</plist>
