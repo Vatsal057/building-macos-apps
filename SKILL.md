@@ -58,14 +58,19 @@ Gitignore `build/`, `dist/`, `scripts/shots/`, and `<AppName>.xcodeproj/`.
 - Before distributing, delete `Contents/embedded.provisionprofile` from app
   and appex — development profiles are device-locked and break other Macs.
   Re-sign after stripping.
-- **Plain apps (no App Groups, no extensions, e.g. swiftc builds): ad-hoc
-  signing is correct and BETTER for distribution than an Apple Development
-  cert** — an Apple Development signature buys nothing with Gatekeeper (only
-  Developer ID + notarization does), and xcodebuild-provisioned dev builds
-  additionally embed the device-locked profile and won't launch elsewhere.
-  Auto-detect a
-  Developer ID cert and fall back to ad-hoc, so the script upgrades itself
-  when a paid cert appears.
+- **Plain apps (no App Groups, no extensions, e.g. swiftc builds): ad-hoc is
+  fine for local builds, but for distribution the signature tier changes
+  which Gatekeeper dialog strangers get** (field-reported, consistent across
+  many reports, not reproduced on a Gatekeeper-disabled machine): quarantined
+  **ad-hoc** apps on Apple Silicon get the dead-end **"damaged"** dialog — no
+  right-click bypass, only `xattr -cr` in Terminal fixes it; **Apple-cert
+  signed** (Apple Development included, profile stripped) gets the softer
+  "unidentified developer" dialog where right-click → Open (macOS ≤ 14) or
+  Open Anyway (15+) works. So a profile-stripped dev-cert signature beats
+  ad-hoc for strangers; xcodebuild-provisioned dev builds must have
+  `embedded.provisionprofile` stripped + re-signed or they won't launch
+  elsewhere at all. Auto-detect the best available cert (Developer ID >
+  Apple Development > ad-hoc) so the script upgrades itself.
 - Ad-hoc signing cannot use `--timestamp` or notarization; add
   `--options runtime --timestamp` only on the real-cert path.
 - **Never silently fall back when codesign fails** (`codesign … 2>/dev/null
@@ -115,10 +120,14 @@ xcodebuild compiles fine. Trust the build, not the squiggle.
 
 - dmg: stage dir with the `.app` + `ln -s /Applications` symlink, then
   `hdiutil create -volname App -srcfolder stage -format UDZO App.dmg`.
-- Anything not notarized (ad-hoc or dev-signed) makes Gatekeeper block
-  double-click on download: users need right-click → Open, or on macOS 15+
-  System Settings → Privacy & Security → Open Anyway. Document this in the
-  README, or users think the app is broken.
+- Nothing short of notarization survives double-click on download. What
+  users must do depends on the signature (see Signing): Apple-cert signed →
+  right-click → Open (≤ 14) / Open Anyway (15+); ad-hoc → reportedly the
+  "damaged" dialog, fixed only by `xattr -cr /Applications/App.app`.
+  Document the applicable path in the README, or users think the app is
+  broken.
+- `hdiutil create` still works but now prints a deprecation warning pointing
+  at `diskutil image create` — cosmetic for now.
 - Frictionless distribution requires the paid Developer Program: Developer ID
   cert + `--options runtime` (hardened runtime) + `xcrun notarytool submit
   --wait` + `xcrun stapler staple` (then `stapler validate`). One-time
@@ -156,6 +165,7 @@ xcodebuild compiles fine. Trust the build, not the squiggle.
 | Widget solid gray/white block | `.widgetAccentedRenderingMode(.fullColor)` |
 | Widget can't read shared files | Team-prefixed group id, identical in all 4 files |
 | App won't launch on other Macs | Strip `embedded.provisionprofile`, re-sign |
+| Downloaded app "is damaged" | Quarantined ad-hoc build — sign with a real cert, or user runs `xattr -cr` |
 | Entitlement-gated feature dead in shipped build only | Silent codesign fallback stripped entitlements — verify post-sign |
 | `The timestamp service is not available` | Ad-hoc identity — drop `--timestamp` or use a real cert |
 | Build script dies at a detection `grep` | `set -e` + no-match exit code — append `\|\| true` |
